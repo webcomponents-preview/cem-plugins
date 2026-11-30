@@ -28,17 +28,21 @@ export function customElementExamplesPlugin(options?: Partial<PluginOptions>): P
     name: 'custom-element-examples',
     analyzePhase({ ts, node, moduleDoc }) {
       // must be a class declaration
-      if (!ts.isClassDeclaration(node)) return;
+      if (!ts.isClassDeclaration(node)) {
+        return;
+      }
 
       // read the document of the module
       const doc = findDeclaration<CemJSDoc & { examples: string[] }>(moduleDoc, node.name?.getText());
-      if (!doc) return;
+      if (!doc) {
+        return;
+      }
 
       // look up for docs of classes
       if (hasJsDocComments(node)) {
         doc.examples = node.jsDoc.reduce((all, doc) => {
           const tags = doc.tags?.filter(isExampleTag);
-          return [...all, ...((tags?.map((tag) => tag.comment || '') || []) as string[])];
+          return [...all, ...((tags?.map(tag => tag.comment || '') || []) as string[])];
         }, doc.examples ?? []);
       }
 

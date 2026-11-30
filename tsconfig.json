@@ -7,9 +7,10 @@
     "forceConsistentCasingInFileNames": true,
     "lib": ["es2020"],
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
-    "target": "esnext"
+    "target": "esnext",
+    "types": ["jest", "node"]
   },
   "exclude": ["node_modules", "dist"],
   "ts-node": {

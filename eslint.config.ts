@@ -1,9 +1,11 @@
-import config from '@enke.dev/lint';
-import type { Linter } from 'eslint';
+import { setTsConfigRootDir } from '@enke.dev/lint';
+import { nodeLibrary } from '@enke.dev/lint/eslint/presets/node-library';
+import { defineConfig } from 'eslint/config';
 
-export default [
-  ...config,
+export default defineConfig([
+  ...nodeLibrary,
+  setTsConfigRootDir(import.meta.dirname),
   {
-    ignores: ['dist', 'reports', 'node_modules', 'package.d.ts'],
+    ignores: ['dist', 'reports', 'package.d.ts'],
   },
-] satisfies Linter.Config[];
+]);

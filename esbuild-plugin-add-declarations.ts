@@ -14,7 +14,7 @@ interface PluginOptions {
 function reportDiagnostics(program: Program): string {
   return ts.formatDiagnostics(ts.getPreEmitDiagnostics(program), {
     getCurrentDirectory: () => ts.sys.getCurrentDirectory(),
-    getCanonicalFileName: (f) => f,
+    getCanonicalFileName: f => f,
     getNewLine: () => '\n',
   });
 }
@@ -37,8 +37,7 @@ async function generateDeclarations(path: string, include: string[], src: string
 
   // check for errors
   if (result.emitSkipped) {
-    console.error(reportDiagnostics(program));
-    return Promise.reject();
+    throw new Error(reportDiagnostics(program));
   }
 }
 

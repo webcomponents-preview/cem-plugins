@@ -44,7 +44,9 @@ export function customElementGenerateReadmesPlugin(options: PluginOptions): Plug
       if (ts.isClassDeclaration(node)) {
         // find the declaration in the module doc
         const doc = findDeclaration<CemJSDoc & { readme: string }>(moduleDoc, node.name?.getText());
-        if (!doc) return;
+        if (!doc) {
+          return;
+        }
 
         // request the output path, prepare the directory if necessary and read eventually existing readme
         const readmePath = resolve(outputPath(moduleDoc.path));

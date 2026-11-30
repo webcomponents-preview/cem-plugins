@@ -21,7 +21,9 @@ export function customElementInlineReadmePlugin({ loadReadme }: PluginOptions): 
       // we just look up docs for classes
       if (ts.isClassDeclaration(node)) {
         const doc = findDeclaration<CemJSDoc & { readme: string }>(moduleDoc, node.name?.getText());
-        if (!doc) return;
+        if (!doc) {
+          return;
+        }
         doc.readme = loadReadme(moduleDoc.path);
       }
     },

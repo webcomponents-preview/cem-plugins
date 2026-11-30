@@ -23,7 +23,9 @@ export function customElementGroupingPlugin({ addGroups }: PluginOptions): Plugi
       // we just look up docs for classes
       if (ts.isClassDeclaration(node)) {
         const doc = findDeclaration<CemJSDoc & { groups: string[] }>(moduleDoc, node.name?.getText());
-        if (!doc) return;
+        if (!doc) {
+          return;
+        }
         doc.groups = addGroups(moduleDoc.path) ?? [];
       }
     },

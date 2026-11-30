@@ -31,7 +31,7 @@ async function generatePackage(
   packageName: string,
   rootPackage: Package,
   src: string,
-  dist: string,
+  dist: string
 ): Promise<void> {
   // resolve paths for package.json
   const baseFile = basename(path, '.ts');
@@ -62,7 +62,9 @@ async function generatePackage(
   };
 
   // write package.json
-  if (!existsSync(packageDir)) await mkdir(packageDir, { recursive: true });
+  if (!existsSync(packageDir)) {
+    await mkdir(packageDir, { recursive: true });
+  }
   await writeFile(packagePath, JSON.stringify(packageContent, null, 2), 'utf-8');
 }
 
@@ -72,7 +74,7 @@ async function generateReadme(
   readmeTemplate: PluginOptions['readmeTemplate'],
   rootPackage: Package,
   src: string,
-  dist: string,
+  dist: string
 ): Promise<void> {
   // resolve paths for readme
   const basePath = dirname(relative(src, path));
@@ -85,7 +87,9 @@ async function generateReadme(
   const name = scope !== undefined ? `${scope}/${baseName}` : baseName;
 
   // write readme
-  if (!existsSync(readmeDir)) await mkdir(readmeDir, { recursive: true });
+  if (!existsSync(readmeDir)) {
+    await mkdir(readmeDir, { recursive: true });
+  }
   await writeFile(readmePath, await readmeTemplate({ name, basePath, path, rootPackage }), 'utf-8');
 }
 

@@ -11,7 +11,7 @@ declare module '@custom-elements-manifest/to-markdown' {
   type ModuleDoc = AnalyzePhaseParams['moduleDoc'];
   export function customElementsManifestToMarkdown(
     manifest: { modules: ModuleDoc[] },
-    options?: Partial<Options>,
+    options?: Partial<Options>
   ): string;
 }
 
