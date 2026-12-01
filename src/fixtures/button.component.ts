@@ -10,7 +10,10 @@ interface PropertyOptions {
   attribute: string;
   type: any;
 }
-const property = (_options?: Partial<PropertyOptions>): PropertyDecorator => null;
+const property =
+  (_options?: Partial<PropertyOptions>): PropertyDecorator =>
+  () =>
+    undefined;
 
 const html = (_strings: TemplateStringsArray, ..._values: any[]) => null;
 

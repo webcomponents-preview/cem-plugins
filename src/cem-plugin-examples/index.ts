@@ -2,17 +2,21 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 import type { Plugin } from '@custom-elements-manifest/analyzer';
+import type { ClassDeclaration } from 'custom-elements-manifest/schema';
 
-import { findDeclaration, hasJsDocComments } from '../utils/plugin.utils.ts';
+declare module 'custom-elements-manifest/schema' {
+  interface ClassDeclaration {
+    /**
+     * Code examples, either annotated by `@example` tags or provided by a markdown file.
+     */
+    examples?: string[];
+  }
+}
 
 // as the plugin is created by a factory function, we can provide some options
 interface PluginOptions {
   // the markdown file name to look for
   exampleFileName?: string | ((componentFileName: string, componentClassName?: string) => string);
-}
-
-function isExampleTag(tag: CemJsDocTag): boolean {
-  return tag.tagName.escapedText === 'example';
 }
 
 /**
@@ -33,17 +37,21 @@ export function customElementExamplesPlugin(options?: Partial<PluginOptions>): P
       }
 
       // read the document of the module
-      const doc = findDeclaration<CemJSDoc & { examples: string[] }>(moduleDoc, node.name?.getText());
+      const className = node.name?.getText();
+      const doc = moduleDoc.declarations?.find(
+        (declaration): declaration is ClassDeclaration => declaration.kind === 'class' && declaration.name === className
+      );
       if (!doc) {
         return;
       }
 
-      // look up for docs of classes
-      if (hasJsDocComments(node)) {
-        doc.examples = node.jsDoc.reduce((all, doc) => {
-          const tags = doc.tags?.filter(isExampleTag);
-          return [...all, ...((tags?.map(tag => tag.comment || '') || []) as string[])];
-        }, doc.examples ?? []);
+      // look up for docs of classes, but leave the property unset if there are no doc comments at all
+      if (node.getChildren().some(ts.isJSDoc)) {
+        const examples = ts
+          .getJSDocTags(node)
+          .filter(tag => tag.tagName.text === 'example')
+          .map(tag => ts.getTextOfJSDocComment(tag.comment) ?? '');
+        doc.examples = [...(doc.examples ?? []), ...examples];
       }
 
       // check for markdown files and add them as example
@@ -51,7 +59,7 @@ export function customElementExamplesPlugin(options?: Partial<PluginOptions>): P
       const sourceFolder = dirname(fileName);
       const examplesFileName =
         typeof options?.exampleFileName === 'function'
-          ? options.exampleFileName(fileName, node.name?.getText())
+          ? options.exampleFileName(fileName, className)
           : options?.exampleFileName || 'EXAMPLES.md';
       const examplesFile = resolve(sourceFolder, examplesFileName);
       if (existsSync(examplesFile)) {

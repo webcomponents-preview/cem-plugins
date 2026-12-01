@@ -8,3 +8,5 @@ Generates individual README.md files for each custom element. If you want to hav
 The [cem-plugin-readme](https://github.com/open-wc/custom-elements-manifest/tree/master/plugins/readme) is also used under the hood to generate the single readmes files. But as we're not very convinced about the output of this plugin, we're providing an option to use the [`web-component-analyzer`](https://github.com/runem/web-component-analyzer) alternatively for the time being.
 
 As future goal we plan to implement a custom readme transformer to fulfill our needs.
+
+The added `readme` property is typed by augmenting `ClassDeclaration` of `custom-elements-manifest/schema`, so it is available on the declarations as soon as the package's types are loaded.

@@ -1,6 +1,14 @@
 import type { Plugin } from '@custom-elements-manifest/analyzer';
+import type { ClassDeclaration } from 'custom-elements-manifest/schema';
 
-import { findDeclaration } from '../utils/plugin.utils.ts';
+declare module 'custom-elements-manifest/schema' {
+  interface ClassDeclaration {
+    /**
+     * The readme contents of the class.
+     */
+    readme?: string;
+  }
+}
 
 // as the plugin is create by factory function, we can provide some options
 interface PluginOptions {
@@ -20,7 +28,11 @@ export function customElementInlineReadmePlugin({ loadReadme }: PluginOptions): 
     analyzePhase({ ts, node, moduleDoc }) {
       // we just look up docs for classes
       if (ts.isClassDeclaration(node)) {
-        const doc = findDeclaration<CemJSDoc & { readme: string }>(moduleDoc, node.name?.getText());
+        const className = node.name?.getText();
+        const doc = moduleDoc.declarations?.find(
+          (declaration): declaration is ClassDeclaration =>
+            declaration.kind === 'class' && declaration.name === className
+        );
         if (!doc) {
           return;
         }

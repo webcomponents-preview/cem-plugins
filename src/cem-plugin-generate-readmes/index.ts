@@ -3,9 +3,29 @@ import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 
 import type { Plugin } from '@custom-elements-manifest/analyzer';
-import type { Options as CemOptions } from '@custom-elements-manifest/to-markdown';
 import { customElementsManifestToMarkdown } from '@custom-elements-manifest/to-markdown';
+import type { ClassDeclaration } from 'custom-elements-manifest/schema';
 import type * as WebComponentAnalyzer from 'web-component-analyzer';
+
+declare module 'custom-elements-manifest/schema' {
+  interface ClassDeclaration {
+    /**
+     * The generated readme contents of the class, if `addInlineReadme` is enabled.
+     */
+    readme?: string;
+  }
+}
+
+/**
+ * Options of the `@custom-elements-manifest/to-markdown` transformer.
+ */
+export interface CemOptions {
+  private: 'all' | 'details' | 'hidden';
+  headingOffset: number;
+  classNameFilter: string;
+  omitSections: string[];
+  omitDeclarations: string[];
+}
 
 // as the plugin is create by factory function, we can provide some options
 type PluginOptions = {
@@ -95,8 +115,10 @@ export function customElementGenerateReadmesPlugin(options: PluginOptions): Plug
           // add readme inline to the manifest
           if (options.addInlineReadme) {
             moduleDoc.declarations
-              ?.filter(({ kind }) => kind === 'class')
-              .forEach(declaration => Object.assign(declaration, { readme }));
+              ?.filter((declaration): declaration is ClassDeclaration => declaration.kind === 'class')
+              .forEach(declaration => {
+                declaration.readme = readme;
+              });
           }
 
           // write the result, but don't touch unchanged files to keep watchers and timestamps calm
