@@ -9,7 +9,12 @@ on:
       - main
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  # never interrupt a run on main, it might be in the middle of a release
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   lint:
@@ -21,7 +26,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: npm
           node-version-file: .node-version
       - name: Install dependencies
         run: npm ci
@@ -43,7 +47,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: npm
           node-version-file: .node-version
       - name: Install dependencies
         run: npm ci
@@ -60,7 +63,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: npm
           node-version-file: .node-version
       - name: Install dependencies
         run: npm ci
@@ -74,23 +76,18 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      # pushing the tag with a personal access token is what triggers the publish workflow
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{secrets.WCP_GITHUB_TOKEN}}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: npm
           node-version-file: .node-version
-          registry-url: https://registry.npmjs.org/
       - name: Configure git
         run: |
           git config user.name "autoreleaser"
           git config user.email "release@enke.dev"
-      - name: Configure npm
-        run: npm config set //registry.npmjs.org/:_authToken ${{secrets.WCP_NPM_TOKEN}}
+      - name: Install dependencies
+        run: npm ci
       - name: Release
-        run: |
-          npx release-it --no-npm.publish --no-github.release --github.autoGenerate --git.commitMessage='chore: release v${version}' --git.pushArgs=--follow-tags --ci
-        env:
-          GITHUB_TOKEN: ${{secrets.WCP_GITHUB_TOKEN}}
-          NODE_AUTH_TOKEN: ${{secrets.WCP_NPM_TOKEN}}
+        run: npm run release -- --ci

@@ -3,64 +3,60 @@ name: Publish
 on:
   push:
     tags:
-      - "**"
+      - 'v*.*.*'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  build:
-    name: Build
+  publish:
+    name: Publish
     runs-on: ubuntu-latest
-    outputs:
-      artifacts: ${{ steps.collect.outputs.artifacts }}
+    permissions:
+      contents: read
+      # required for npm trusted publishing and provenance
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: "npm"
           node-version-file: .node-version
+          registry-url: https://registry.npmjs.org/
+      - name: Check ref matches version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF}" != "refs/tags/v${version}" ]; then
+            echo "::error::Ref ${GITHUB_REF} is not the tag v${version}, refusing to publish"
+            exit 1
+          fi
       - name: Install dependencies
         run: npm ci
       - name: Build
         run: npm run build
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: success()
-        with:
-          name: latest
-          path: dist
-      - name: Collect artifacts
-        if: success()
-        id: collect
+      - name: Check packages
+        run: npm publish --workspaces --dry-run
+      - name: Publish packages
+        run: npm publish --workspaces --provenance
+      - name: Confirm packages
         run: |
-          echo "artifacts=$(ls dist | jq -R -s -c 'split("\n")[:-1]')" >> $GITHUB_OUTPUT
-
-  publish:
-    name: Publish
-    needs: build
-    permissions: write-all
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        artifact: ${{fromJson(needs.build.outputs.artifacts)}}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          cache: "npm"
-          node-version-file: .node-version
-          registry-url: https://registry.npmjs.org/
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: latest
-          path: dist
-      - name: Configure git
-        run: |
-          git config user.name "${GITHUB_ACTOR}"
-          git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
-      - name: Configure npm
-        run: npm config set //registry.npmjs.org/:_authToken ${{secrets.WCP_NPM_TOKEN}}
-      - name: Publish package
-        working-directory: dist/${{matrix.artifact}}
-        run: npx release-it --no-git --no-github.release --no-increment --ci
-        env:
-          GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-          NODE_AUTH_TOKEN: ${{secrets.WCP_NPM_TOKEN}}
+          version="$(node -p "require('./package.json').version")"
+          names="$(npm query .workspace | node -p "JSON.parse(require('node:fs').readFileSync(0, 'utf-8')).map(({ name }) => name).join('\n')")"
+          # the registry needs a while to serve fresh versions, so poll for up to 5 minutes per package
+          for name in ${names}; do
+            attempt=1
+            until npm view "${name}@${version}" version >/dev/null 2>&1; do
+              if [ "${attempt}" -ge 20 ]; then
+                echo "::error::${name}@${version} is not available on the registry"
+                exit 1
+              fi
+              echo "Waiting for ${name}@${version} (${attempt}/20)"
+              attempt=$((attempt + 1))
+              sleep 15
+            done
+            echo "${name}@${version} is available"
+          done
