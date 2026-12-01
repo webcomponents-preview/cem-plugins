@@ -18,6 +18,9 @@ interface PluginOptions {
   filter: RegExp;
   packageName: string;
 
+  // package names per plugin folder, versions are taken from the root dependencies
+  dependencies: Record<string, string[]>;
+
   addReadme: boolean;
   readmeName: string;
   readmeTemplate: (context: ReadmeTemplateContext) => string | Promise<string>;
@@ -29,6 +32,7 @@ interface PluginOptions {
 async function generatePackage(
   path: string,
   packageName: string,
+  dependencyNames: string[],
   rootPackage: Package,
   src: string,
   dist: string
@@ -58,6 +62,9 @@ async function generatePackage(
     publishConfig: rootPackage.publishConfig,
     type: rootPackage.type,
     peerDependencies: rootPackage.peerDependencies,
+    dependencies: dependencyNames.length
+      ? Object.fromEntries(dependencyNames.map(dependency => [dependency, rootPackage.dependencies?.[dependency]]))
+      : undefined,
     engines: rootPackage.engines,
   };
 
@@ -101,6 +108,7 @@ export function addPackageJson(options?: Partial<PluginOptions>): Plugin {
       const {
         filter = /\.ts$/,
         packageName = 'package.json',
+        dependencies = {},
         addReadme = false,
         readmeName = 'README.md',
         readmeTemplate = ({ name }) => `# ${name}`,
@@ -118,7 +126,7 @@ export function addPackageJson(options?: Partial<PluginOptions>): Plugin {
       // intercept plugins that are resolved
       build.onLoad({ filter }, async ({ path }) => {
         // add package.json
-        await generatePackage(path, packageName, rootPackage, src, dist);
+        await generatePackage(path, packageName, dependencies[basename(dirname(path))] ?? [], rootPackage, src, dist);
 
         // add readme
         if (addReadme) {

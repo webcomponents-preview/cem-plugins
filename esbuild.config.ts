@@ -16,20 +16,17 @@ build({
   format: 'esm',
   bundle: true,
   metafile: true,
-  minify: true,
   treeShaking: true,
-  sourcemap: true,
+  // runtime dependencies are installed by the consumer, so they stay out of the bundle
+  packages: 'external',
   logLevel: 'error',
-  banner: {
-    js: `
-      const require = await import('module').then($=>$.createRequire(import.meta.url));
-      const __filename = await import('url').then($=>$.fileURLToPath(import.meta.url));
-    `,
-  },
   plugins: [
     addPackageJson({
       filter: /cem-plugin-.*\/index\.ts$/,
       addReadme: true,
+      dependencies: {
+        'cem-plugin-generate-readmes': ['@custom-elements-manifest/to-markdown', 'web-component-analyzer'],
+      },
       async readmeTemplate({ basePath }) {
         return await readFile(resolve('src', basePath, 'README.md'), 'utf-8');
       },

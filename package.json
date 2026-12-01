@@ -24,10 +24,13 @@
   "peerDependencies": {
     "@custom-elements-manifest/analyzer": "0.8.x || 0.9.x || 0.10.x || 0.11.x"
   },
+  "dependencies": {
+    "@custom-elements-manifest/to-markdown": "0.1.0",
+    "web-component-analyzer": "2.0.0"
+  },
   "devDependencies": {
     "@awmottaz/prettier-plugin-void-html": "2.3.0",
     "@custom-elements-manifest/analyzer": "0.11.0",
-    "@custom-elements-manifest/to-markdown": "0.1.0",
     "@enke.dev/lint": "0.13.23",
     "@types/node": "26.6.11",
     "@types/node-fetch": "2.6.13",
@@ -39,8 +42,7 @@
     "shx": "0.4.0",
     "typeconv": "2.3.1",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
-    "web-component-analyzer": "2.0.0"
+    "typescript-eslint": "8.74.0"
   },
   "overrides": {
     "eslint": "$eslint",
