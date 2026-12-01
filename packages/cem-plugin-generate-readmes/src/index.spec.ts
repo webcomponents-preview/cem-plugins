@@ -15,7 +15,7 @@ describe('cem-plugin-generate-readmes', () => {
   let source: SourceFile;
 
   before(async () => {
-    const path = join(import.meta.dirname, '../fixtures/button.component.ts');
+    const path = join(import.meta.dirname, '../../../fixtures/button.component.ts');
     const content = await readFile(resolve(path), 'utf-8');
     source = ts.createSourceFile(path, content, ts.ScriptTarget.ES2015, true);
   });
@@ -82,7 +82,7 @@ describe('cem-plugin-generate-readmes', () => {
     let inherited: SourceFile;
 
     before(async () => {
-      const path = join(import.meta.dirname, '../fixtures/inherited.component.ts');
+      const path = join(import.meta.dirname, '../../../fixtures/inherited.component.ts');
       const content = await readFile(resolve(path), 'utf-8');
       inherited = ts.createSourceFile(path, content, ts.ScriptTarget.ES2015, true);
     });

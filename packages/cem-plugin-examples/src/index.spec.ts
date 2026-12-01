@@ -13,7 +13,7 @@ describe('cem-plugin-examples', () => {
   let source: SourceFile;
 
   before(async () => {
-    const path = join(import.meta.dirname, '../fixtures/button.component.ts');
+    const path = join(import.meta.dirname, '../../../fixtures/button.component.ts');
     const content = await readFile(resolve(path), 'utf-8');
     source = ts.createSourceFile(path, content, ts.ScriptTarget.ES2015, true);
   });
@@ -42,7 +42,7 @@ describe('cem-plugin-examples', () => {
     let tagged: SourceFile;
 
     before(async () => {
-      const path = join(import.meta.dirname, '../fixtures/tagged.component.ts');
+      const path = join(import.meta.dirname, '../../../fixtures/tagged.component.ts');
       const content = await readFile(resolve(path), 'utf-8');
       tagged = ts.createSourceFile(path, content, ts.ScriptTarget.ES2015, true);
     });

@@ -10,7 +10,7 @@ import { customElementGroupingPlugin } from './index.ts';
 
 describe('cem-plugin-grouping', () => {
   it('should add groups to manifest', async () => {
-    const path = join(import.meta.dirname, '../fixtures/button.component.ts');
+    const path = join(import.meta.dirname, '../../../fixtures/button.component.ts');
     const content = await readFile(resolve(path), 'utf-8');
     const source = ts.createSourceFile(path, content, ts.ScriptTarget.ES2015, true);
 

@@ -1,0 +1,51 @@
+{
+  "name": "@webcomponents-preview/cem-plugin-examples",
+  "version": "0.0.46",
+  "description": "Adds inline examples tagged by `@example` to the manifest of the analyzed custom element class.",
+  "keywords": [
+    "custom-elements-manifest",
+    "custom-elements-manifest-analyzer-plugin",
+    "web-components",
+    "wcp",
+    "examples"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "David Enke",
+    "email": "david@enke.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webcomponents-preview/cem-plugins.git",
+    "directory": "packages/cem-plugin-examples"
+  },
+  "homepage": "https://github.com/webcomponents-preview/cem-plugins/tree/main/packages/cem-plugin-examples#readme",
+  "bugs": {
+    "url": "https://github.com/webcomponents-preview/cem-plugins/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../../esbuild.config.ts && tsc -p tsconfig.build.json"
+  },
+  "peerDependencies": {
+    "@custom-elements-manifest/analyzer": "0.8.x || 0.9.x || 0.10.x || 0.11.x"
+  }
+}

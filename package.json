@@ -1,52 +1,45 @@
 {
   "name": "@webcomponents-preview/cem-plugins",
-  "description": "Plugins for @custom-elements-manifest/analyzer to add some more informations for WCP.",
-  "repository": "webcomponents-preview/cem-plugins",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webcomponents-preview/cem-plugins.git"
+  },
   "version": "0.0.46",
   "license": "MIT",
+  "private": true,
   "author": {
     "name": "David Enke",
     "email": "david@enke.dev"
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "postinstall": "node generate-package-types.ts ./package.d.ts",
     "lint": "eslint",
-    "clean": "shx rm -rf dist",
-    "test": "node --test \"src/**/*.spec.ts\"",
-    "test:watch": "node --test --watch \"src/**/*.spec.ts\"",
+    "clean": "shx rm -rf packages/*/dist",
+    "test": "node --test \"packages/*/src/**/*.spec.ts\"",
+    "test:watch": "node --test --watch \"packages/*/src/**/*.spec.ts\"",
     "prebuild": "npm run clean",
-    "build": "node esbuild.config.ts"
-  },
-  "peerDependencies": {
-    "@custom-elements-manifest/analyzer": "0.8.x || 0.9.x || 0.10.x || 0.11.x"
-  },
-  "dependencies": {
-    "@custom-elements-manifest/to-markdown": "0.1.0",
-    "web-component-analyzer": "2.0.0"
+    "build": "npm run build --workspaces"
   },
   "devDependencies": {
     "@awmottaz/prettier-plugin-void-html": "2.3.0",
     "@custom-elements-manifest/analyzer": "0.11.0",
     "@enke.dev/lint": "0.13.23",
     "@types/node": "26.6.11",
-    "@types/node-fetch": "2.6.13",
     "custom-elements-manifest": "1.0.0",
     "esbuild": "0.28.2",
     "eslint": "10.16.0",
-    "fast-glob": "3.3.3",
     "jiti": "2.7.0",
     "prettier": "3.10.1",
     "shx": "0.4.0",
-    "typeconv": "2.3.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0"
   },
   "overrides": {
     "eslint": "$eslint",
     "prettier": "$prettier"
-  }
+  },
+  "description": "Plugins for @custom-elements-manifest/analyzer to add some more informations for WCP."
 }

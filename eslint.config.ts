@@ -13,6 +13,6 @@ export default defineConfig([
     },
   },
   {
-    ignores: ['dist', 'reports', 'package.d.ts'],
+    ignores: ['**/dist'],
   },
 ]);
