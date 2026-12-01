@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 import { build } from 'esbuild';
 import glob from 'fast-glob';
 
-import { addDeclarations } from './esbuild-plugin-add-declarations.js';
-import { addPackageJson } from './esbuild-plugin-add-package.js';
+import { addDeclarations } from './esbuild-plugin-add-declarations.ts';
+import { addPackageJson } from './esbuild-plugin-add-package.ts';
 
 build({
   sourceRoot: 'src',

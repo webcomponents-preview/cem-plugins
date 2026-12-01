@@ -10,19 +10,8 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "target": "esnext",
-    "types": ["jest", "node"]
+    "types": ["node"],
+    "allowImportingTsExtensions": true
   },
-  "exclude": ["node_modules", "dist"],
-  "ts-node": {
-    "esm": true,
-    "experimentalResolver": true,
-    "experimentalSpecifierResolution": "node",
-    "files": true,
-    "logError": true,
-    "transpileOnly": true,
-    "compilerOptions": {
-      "module": "esnext",
-      "target": "esnext"
-    }
-  }
+  "exclude": ["node_modules", "dist"]
 }

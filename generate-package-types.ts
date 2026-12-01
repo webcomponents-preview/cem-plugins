@@ -1,5 +1,3 @@
-#!/usr/bin/env ts-node
-
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { argv, cwd } from 'node:process';

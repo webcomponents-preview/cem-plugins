@@ -5,7 +5,7 @@ import { cwd } from 'node:process';
 
 import type { Plugin } from 'esbuild';
 
-import type { package as Package } from './package.d.js';
+import type { package as Package } from './package.d.ts';
 
 interface ReadmeTemplateContext {
   name: string;

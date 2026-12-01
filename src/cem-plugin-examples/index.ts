@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 
 import type { Plugin } from '@custom-elements-manifest/analyzer';
 
-import { findDeclaration, hasJsDocComments } from '../utils/plugin.utils.js';
+import { findDeclaration, hasJsDocComments } from '../utils/plugin.utils.ts';
 
 // as the plugin is created by a factory function, we can provide some options
 interface PluginOptions {

@@ -1,6 +1,6 @@
 import type { Plugin } from '@custom-elements-manifest/analyzer';
 
-import { findDeclaration } from '../utils/plugin.utils.js';
+import { findDeclaration } from '../utils/plugin.utils.ts';
 
 // as the plugin is create by factory function, we can provide some options
 interface PluginOptions {

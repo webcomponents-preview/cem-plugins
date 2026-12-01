@@ -1,12 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 
 import type { Plugin } from '@custom-elements-manifest/analyzer';
 import type { Options as CemOptions } from '@custom-elements-manifest/to-markdown';
 import { customElementsManifestToMarkdown } from '@custom-elements-manifest/to-markdown';
-import { analyzeText, transformAnalyzerResult } from 'web-component-analyzer';
+import type * as WebComponentAnalyzer from 'web-component-analyzer';
 
-import { findDeclaration } from '../utils/plugin.utils.js';
+import { findDeclaration } from '../utils/plugin.utils.ts';
 
 // as the plugin is create by factory function, we can provide some options
 type PluginOptions = {
@@ -29,6 +30,11 @@ type PluginOptions = {
       transformer: 'wca';
     }
 );
+
+// the `import` entry of web-component-analyzer is not loadable by node (named imports from typescript's
+// commonjs build), so we have to take the `require` entry and load it lazily, only if it is actually used
+const require = createRequire(import.meta.url);
+const loadWebComponentAnalyzer = () => require('web-component-analyzer') as typeof WebComponentAnalyzer;
 
 export const GENERATOR_COMMENT = '<!-- Auto Generated Below -->';
 
@@ -58,6 +64,7 @@ export function customElementGenerateReadmesPlugin(options: PluginOptions): Plug
         if (transformer === 'cem') {
           markdown = customElementsManifestToMarkdown({ modules: [moduleDoc] }, options.transformerOptions);
         } else {
+          const { analyzeText, transformAnalyzerResult } = loadWebComponentAnalyzer();
           const { program, results } = analyzeText(node.getSourceFile().getText());
           markdown = transformAnalyzerResult('markdown', results, program);
         }
