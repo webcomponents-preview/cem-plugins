@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { afterEach, before, describe, it } from 'node:test';
 
@@ -77,4 +77,61 @@ describe('cem-plugin-generate-readmes', () => {
       });
     })
   );
+
+  describe('using the finished manifest', () => {
+    let inherited: SourceFile;
+
+    before(async () => {
+      const path = join(import.meta.dirname, '../fixtures/inherited.component.ts');
+      const content = await readFile(resolve(path), 'utf-8');
+      inherited = ts.createSourceFile(path, content, ts.ScriptTarget.ES2015, true);
+    });
+
+    it('should render inherited members and tag names from definitions', async () => {
+      create({
+        modules: [inherited],
+        plugins: [customElementGenerateReadmesPlugin({ transformer: 'cem', outputPath: () => target })],
+        context: { dev: false },
+      });
+
+      const readme = await readFile(target, 'utf-8');
+      assert.ok(readme.includes('child-element'));
+      assert.ok(readme.includes('size'));
+      assert.ok(readme.includes('label'));
+      assert.ok(readme.includes('focusInner'));
+    });
+
+    it('should add the readme inline to all classes of the module', async () => {
+      const manifest = create({
+        modules: [inherited],
+        plugins: [
+          customElementGenerateReadmesPlugin({ transformer: 'cem', outputPath: () => target, addInlineReadme: true }),
+        ],
+        context: { dev: false },
+      });
+
+      const readme = await readFile(target, 'utf-8');
+      const [{ declarations }] = manifest.modules;
+      assert.equal(declarations.length, 2);
+      declarations.forEach((declaration: { readme: string }) => assert.equal(declaration.readme, readme));
+    });
+
+    it('should skip writing unchanged files', async () => {
+      const run = () =>
+        create({
+          modules: [inherited],
+          plugins: [customElementGenerateReadmesPlugin({ transformer: 'cem', outputPath: () => target })],
+          context: { dev: false },
+        });
+
+      // the first run creates the file, a reset timestamp reveals whether the second run touches it again
+      run();
+      const past = new Date('2000-01-01T00:00:00Z');
+      await utimes(target, past, past);
+      run();
+
+      const { mtime } = await stat(target);
+      assert.equal(mtime.getTime(), past.getTime());
+    });
+  });
 });
