@@ -16,6 +16,7 @@
     "packages/*"
   ],
   "scripts": {
+    "check": "tsc --noEmit",
     "lint": "eslint",
     "clean": "shx rm -rf packages/*/dist",
     "test": "node --test \"packages/*/src/**/*.spec.ts\"",
