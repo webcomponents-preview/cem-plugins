@@ -58,7 +58,8 @@ describe('cem-plugin-examples', () => {
       assert.equal(examples.length, 2);
       assert.match(examples[0], /^# First example/);
       assert.match(examples[0], /\{@link TaggedElement ?\}/);
-      assert.match(examples[0], /<tagged-element><\/tagged-element>\n```$/);
+      // the fixture keeps the line endings of the checkout, CRLF on windows
+      assert.match(examples[0], /<tagged-element><\/tagged-element>\r?\n```$/);
       assert.equal(examples[1], '# Second example');
     });
 
