@@ -1,6 +1,6 @@
 {
   "name": "@webcomponents-preview/cem-plugin-examples",
-  "version": "0.0.46",
+  "version": "0.0.47",
   "description": "Adds inline examples tagged by `@example` to the manifest of the analyzed custom element class.",
   "keywords": [
     "custom-elements-manifest",

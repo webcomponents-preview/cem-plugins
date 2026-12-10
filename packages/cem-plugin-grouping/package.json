@@ -1,6 +1,6 @@
 {
   "name": "@webcomponents-preview/cem-plugin-grouping",
-  "version": "0.0.46",
+  "version": "0.0.47",
   "description": "Allows grouping of custom elements in the preview client by providing a group name for a custom `groups` property.",
   "keywords": [
     "custom-elements-manifest",

@@ -1,6 +1,6 @@
 {
   "name": "@webcomponents-preview/cem-plugin-inline-readme",
-  "version": "0.0.46",
+  "version": "0.0.47",
   "description": "Adds the provided readme contents to the analyzed custom element class declaration in a `readme` property.",
   "keywords": [
     "custom-elements-manifest",
